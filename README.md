@@ -328,39 +328,7 @@ See [docs/adapter-redis.md](https://github.com/zirkelc/ai-resumable-stream/blob/
 
 ### S3 Express
 
-This adapter requires an [S3 Express One Zone](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html) directory bucket and an `S3Client`. You create the client, so you control the credentials, the region and the retry behaviour.
-
-The chunks are stored in the bucket, not in the memory of the producing process. A resume reads the chunks from the bucket. It does not need a response from the producing process, and any instance with access to the bucket can serve it.
-
-> [!NOTE]
-> You need to install `@aws-sdk/client-s3` to use this adapter.
-
-```ts
-import { S3Client } from "@aws-sdk/client-s3";
-import { createS3ExpressAdapter } from "ai-resumable-stream/adapters/s3-express";
-
-const adapter = createS3ExpressAdapter({
-  client: new S3Client({ region: `us-east-1` }),
-  bucket: `my-streams--use1-az4--x-s3`,
-});
-```
-
-| Option                 | Type       | Default               | Description                                                                                         |
-| ---------------------- | ---------- | --------------------- | --------------------------------------------------------------------------------------------------- |
-| `client`               | `S3Client` |                       | The S3 client. You create and configure it                                                          |
-| `bucket`               | `string`   |                       | A directory bucket in an Availability Zone                                                          |
-| `prefix`               | `string`   | `ai-resumable-stream` | Prefix for all keys. Use it as the filter of the lifecycle rule                                     |
-| `flushIntervalMs`      | `number`   | `250`                 | Maximum time that chunks stay in memory before they are written                                     |
-| `batchSize`            | `number`   | `50`                  | Number of buffered chunks that triggers a write                                                     |
-| `resumePollIntervalMs` | `number`   | `500`                 | Interval at which a resumed stream checks for new chunks                                            |
-| `stopPollIntervalMs`   | `number`   | `1000`                | Interval at which a producer checks for a stop request                                              |
-| `heartbeatMs`          | `number`   | `5000`                | Interval at which an idle producer records that it is alive                                         |
-| `deadAfterMs`          | `number`   | `30000`               | Time without writes after which a producer is considered dead. Must be at least twice `heartbeatMs` |
-
-> [!WARNING]
-> The adapter does not delete objects when a stream finishes. Set a lifecycle expiration rule on the bucket with `prefix` as the filter, and grant `s3express:CreateSession` with `ReadWrite` to `lifecycle.s3.amazonaws.com` in the bucket policy. Without this grant, the rule does nothing and the objects are never deleted. See [Cleanup](https://github.com/zirkelc/ai-resumable-stream/blob/main/docs/adapter-s3-express.md#cleanup).
-
-See [docs/adapter-s3-express.md](https://github.com/zirkelc/ai-resumable-stream/blob/main/docs/adapter-s3-express.md) for how it works, the storage layout, a sequence diagram, cost and liveness details, and a full example.
+This adapter stores the chunks in an [S3 Express One Zone](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-one-zone.html) directory bucket, so a resume does not need the producing process. See [docs/adapter-s3-express.md](https://github.com/zirkelc/ai-resumable-stream/blob/main/docs/adapter-s3-express.md) for the setup, the options and the cleanup rule.
 
 ### Custom `StreamAdapter`
 
@@ -425,6 +393,31 @@ const context = createResumableStream({ adapter, codec });
 
 `decode` can return `undefined` to drop a chunk that it cannot decode. One invalid chunk then does not fail the full resume.
 
+For example, a codec for the stream events of the [OpenAI Agents SDK](https://openai.github.io/openai-agents-js/):
+
+```ts
+import { run, type RunStreamEvent } from "@openai/agents";
+import { createResumableStream, type StreamCodec } from "ai-resumable-stream";
+
+// A resumed event is the JSON form of the event, not a class instance
+const codec: StreamCodec<RunStreamEvent> = {
+  encode: (event) => JSON.stringify(event),
+  decode: (data) => JSON.parse(data),
+};
+
+const context = createResumableStream({ adapter, codec });
+
+const abortController = new AbortController();
+const result = await run(agent, input, { stream: true, signal: abortController.signal });
+
+const { stream } = await context.startStream(ReadableStream.from(result), {
+  streamId: chatId,
+  abortController,
+});
+```
+
+See [`examples/openai-agents.ts`](./examples/openai-agents.ts) for a runnable version. It converts each event to its JSON form before `startStream`, so the client that starts the stream gets the same chunks as a resuming client, and its `decode` drops unknown data.
+
 ### Serverless
 
 The library continues to store chunks after the response has been sent. On serverless runtimes, pass `waitUntil` so that the runtime keeps the function alive until all chunks are stored:
@@ -463,11 +456,12 @@ const { stream } = await context.startStream(toUIMessageStream({ stream: result.
 
 ## Examples
 
-The [`examples/`](./examples) folder contains one runnable example for each adapter. Each example starts a stream, disconnects the client before the stream ends, resumes the stream by its id, and then stops a second stream with `stopStream`.
+The [`examples/`](./examples) folder contains runnable examples. Each example starts a stream, disconnects the client before the stream ends, resumes the stream by its id, and then stops a second stream with `stopStream`.
 
 ```sh
-pnpm example:redis        # starts a temporary Redis server
-pnpm example:s3-express   # uses an in-memory bucket
+pnpm example:redis           # starts a temporary Redis server
+pnpm example:s3-express      # uses an in-memory bucket
+pnpm example:openai-agents   # an OpenAI Agents SDK run with its own codec, on a temporary Redis server
 ```
 
 ### tRPC

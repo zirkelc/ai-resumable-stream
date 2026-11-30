@@ -343,6 +343,7 @@ export function createResumableStream<CHUNK>(options: CreateResumableStreamOptio
           }
 
           adapterController.enqueue(codec.encode(value));
+          // TODO(#33): give the starting client decode(encode(value)), the chunk a resuming client gets
           if (!clientCancelled) clientController.enqueue(value);
         }
       } catch (error) {
