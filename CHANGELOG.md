@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.5.0](https://github.com/zirkelc/ai-resumable-stream/compare/v3.4.0...v3.5.0) (2026-11-30)
+
+
+### Features
+
+* accept the Bun Redis client in the Redis adapter ([#31](https://github.com/zirkelc/ai-resumable-stream/issues/31)) ([d9c9156](https://github.com/zirkelc/ai-resumable-stream/commit/d9c9156d287231313db49dbdb61d086afad46cae))
+
 ## [3.4.0](https://github.com/zirkelc/ai-resumable-stream/compare/v3.3.0...v3.4.0) (2026-11-11)
 
 
