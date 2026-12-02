@@ -4,8 +4,10 @@
 
 <p align="center">AI SDK: Resume and stop UI message streams</p>
 <p align="center">
-  <a href="https://www.npmjs.com/package/ai-resumable-stream" alt="ai-resumable-stream"><img src="https://img.shields.io/npm/dt/ai-resumable-stream?label=ai-resumable-stream"></a> <a href="https://github.com/zirkelc/ai-resumable-stream/actions/workflows/ci.yml" alt="CI"><img src="https://img.shields.io/github/actions/workflow/status/zirkelc/ai-resumable-stream/ci.yml?branch=main"></a>
+  <a href="https://www.npmjs.com/package/ai-resumable-stream"><img src="https://img.shields.io/npm/dw/ai-resumable-stream?label=downloads&logo=npm&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="ai-resumable-stream weekly downloads"></a> <a href="https://github.com/zirkelc/ai-resumable-stream"><img src="https://img.shields.io/github/stars/zirkelc/ai-resumable-stream?label=stars&logo=github&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="GitHub stars"></a> <a href="https://x.com/zirkelc"><img src="https://img.shields.io/badge/follow-@zirkelc-30363D?logo=x&style=flat-square&labelColor=30363D&logoColor=white&color=30363D" alt="Follow @zirkelc on X"></a>
 </p>
+
+<p align="center"><sub>More for the AI SDK: <a href="https://github.com/zirkelc/ai-retry">ai-retry</a> · <a href="https://github.com/zirkelc/ai-tool-set">ai-tool-set</a> · <a href="https://github.com/zirkelc/ai-stream-utils">ai-stream-utils</a> · <a href="https://github.com/zirkelc/ai-test-kit">ai-test-kit</a></sub></p>
 
 </div>
 
